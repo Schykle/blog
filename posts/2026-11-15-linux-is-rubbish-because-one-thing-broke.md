@@ -16,7 +16,7 @@ I’m no saint. I have a long history of being obsessive over the very specific 
 
 ### Accepting slop
 
-The other side of this coin is on the Windows side of things. Every time I’ve booted up a new machine, I am very quickly infuriated by the absolute drag that is the Windows initial setup. Multiple reboots, the insistence on using a Microsoft account, having multiple subscription services beg for my money and vaguely suggesting that my data could be lost if I choose not to use OneDrive, and then partner prompts for McAffee or OEM data collection... the list goes on. This is _the_ Windows experience. This is the experience every single person goes through when buying a new PC. I haven’t even mentioned the part where updates after you set up the machine take anywhere from three to seven reboots to eventually completely finish.
+The other side of this coin is on the Windows side of things. Every time I’ve booted up a new machine, I am very quickly infuriated by the absolute drag that is the Windows initial setup. Multiple reboots, the insistence on using a Microsoft account, having multiple subscription services beg for my money and vaguely suggesting that my data could be lost if I choose not to use OneDrive, and then partner prompts for McAfee or OEM data collection... the list goes on. This is _the_ Windows experience. This is the experience every single person goes through when buying a new PC. I haven’t even mentioned the part where updates after you set up the machine take anywhere from three to seven reboots to eventually completely finish.
 
 If I experienced even half of this during my first run on a fresh Linux install, I’d genuinely just wipe the drive and move on. Despite my own issues with being far too willing to just throw things away, I think this is a completely valid reaction. What’s interesting to me is that Windows users don’t do something similar. Obviously the reasons are nuanced and complex, but boil down to just a few key factors:  
 
@@ -24,7 +24,7 @@ If I experienced even half of this during my first run on a fresh Linux install,
 2) Most users don’t know just how bad it actually is. They have nothing to compare it against.
 3) Most users are not inclined to do something about it. Whether it be lack of technical experience, knowledge, and the association of the computer as a thing that includes the software, rather than just the hardware itself.
 
-Okay, so why not just wipe the drive and do a clean Windows install from an ISO. It’s easy enough to download and write to a flash drive...
+Okay, so why not just wipe the drive and do a clean Windows install from an ISO? It’s easy enough to download and write to a flash drive...
 
 ### The double standard
 
@@ -34,7 +34,7 @@ This very specific experience was an eye-opener for me regarding the perception 
 
 ### Ogres have layers
 
-The conclusion that I’ve come to is that there is a direct connection to the unfair expectations that are thrust upon Linux distributions when folks try it out and the overall pressure that Linux distributions and Linux software are under by the general user base. Aside from the reality of passionate people exhibiting passionate expression, I think Linux being seen as a safe haven or a revival for peoples’ machines is also responsible for the harsh criticism it receives for minor issues. It apparently takes so much to push users to the point of actually trying another operating system (_otherwise why would they continue to deal with the hellscape that is Microsoft’s equivalent to an eBay storefront for their services that they’ve disguised as an OS_), that when they attempt to try something they assume will fix things, any issue is a sign that things must not actually be any better and it’s easier to give up than to trod on.
+The conclusion that I’ve come to is that there is a direct connection to the unfair expectations that are thrust upon Linux distributions when folks try it out and the overall pressure that Linux distributions and Linux software are under by the general user base. Aside from the reality of passionate people exhibiting passionate expression, I think Linux being seen as a safe haven or a revival for peoples’ machines is also responsible for the harsh criticism it receives for minor issues. It apparently takes so much to push users to the point of actually trying another operating system (_otherwise why would they continue to deal with the hellscape that is Microsoft’s equivalent to an eBay storefront for their services that they’ve disguised as an OS_), that when they attempt to try something they assume will fix things, any issue is a sign that things must not actually be any better and it’s easier to give up than to go on.
 
 This extends so much deeper than just the initial experience. It cascades onto desktop software. Issues with an app? Typical Linux experience. Issues with the desktop? Typical Linux experience. The pressure on Linux is higher because the expectations of it being perfect generally ignore the fact that Windows is inherently flawed in both similar and different ways.
 
