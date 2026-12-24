@@ -48,7 +48,7 @@ There's no use in an operating system without apps! (remember Windows mobile?). 
 
 ![](/assets/images/pop-goes-the-schykle/dvbU0B63.png)
 
-COSMIC Store has a bit of work to do on the smoothness of UI interactions, it can feel a bit jittery/janky (pressing `Ctrl`+`F` to search for apps when you've already got an existing query doesn't highlight the existing one, meaning you have to clear the text field manually before typing), but the functionality is there. Installing apps is lightning fast, and I've been able to rapidly queue app installs without any hitches whatsoever. Selecting an app from the list or query is instant. No waiting, weird page reloads, etc. It just works and it's great!
+COSMIC Store has a bit of work to do on the smoothness of UI interactions. It can feel a bit jittery/janky (pressing `Ctrl`+`F` to search for apps when you've already got an existing query doesn't highlight the existing one, meaning you have to clear the text field manually before typing), but the functionality is there. Installing apps is lightning fast, and I've been able to rapidly queue app installs without any hitches whatsoever. Selecting an app from the list or query is instant. No waiting, weird page reloads, etc. It just works and it's great!
 
 There's a little subsection of the store labeled "Made for COSMIC" and it features apps that seem to explicitly target COSMIC, like "Camera", which I've installed to be able to make use of the webcam on my laptop. At the time of writing, there's just under 30 apps in this section and I'm sure it'll continue to grow!
 
