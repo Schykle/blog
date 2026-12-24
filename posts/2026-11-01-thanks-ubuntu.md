@@ -4,7 +4,7 @@ date: "2026-11-01"
 slug: thanks-ubuntu
 ---
 
-## How a purple rat lured my back to Linux
+## How a purple rat lured me back to Linux
 
 I’m a big fan of Linux-based operating systems and I have been since I first started using Linux on the desktop back in 2015 with Xubuntu. Over the years, I’ve bounced back and forth between various distributions, spending the largest amounts of time with Solus, elementary OS, Fedora, openSUSE, and Ubuntu. In recent years, convenience and lifestyle changes have put a halt on my interests in Linux and open source as a whole. Until now.
 
