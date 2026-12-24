@@ -39,7 +39,7 @@ Next up, the filesystem conversion itself.
 btrfs-convert /dev/mapper/data-root
 ```
 
-This may take some time, but once it’s complete, it’ll provide you with an important piece of information you need for some steps later on. In the output, the UUID for our new (target) filesystem. Copy just the target UUID to your clipboard.
+This may take some time, but once it’s complete, it’ll provide you with an important piece of information you need for some steps later on. In the output you'll see the UUID for our new (target) filesystem. Copy just the target UUID to your clipboard.
 
 Now that you’ve converted the filesystem, it’s time to clean it up just a bit. It’s time to mount it with the following (I’ve chosen to enable ZSTD compression as I’ll touch on later):
 
@@ -110,7 +110,7 @@ UUID=4800fb71-c03d-4925-96b2-f5bbd28c6a6f  /  btrfs  compress=zstd:6  0  0
 
 Next up, let’s make sure the bootloader does what it’s supposed to. For this step, we need to mount the boot partition, chroot into the installed system, and make sure the appropriate BTRFS commands exist! I’ll walk you through it, but essentially what we’re going to do is remount the partition with all the right settings applied, make sure the appropriate system directories get mounted within that space, and then chroot in.
 
-Your boot partition should be a ~4GB FAT partition at the font of your filesystem. The easiest way to locate it is by just selecting it in GNOME Disks and taking note of which “Device” it is. For me, it’s `/dev/nvme0n1p1` (this may vary if you use SATA SSDs or HDDs and can look like `/dev/sda1`, for example). This is what I mounted at `/mnt/boot/efi`.
+Your boot partition should be a ~4GB FAT partition at the front of your filesystem. The easiest way to locate it is by just selecting it in GNOME Disks and taking note of which “Device” it is. For me, it’s `/dev/nvme0n1p1` (this may vary if you use SATA SSDs or HDDs and can look like `/dev/sda1`, for example). This is what I mounted at `/mnt/boot/efi`.
 
 The swapfile removed from the fstab lives at `/swapfile`, and you can delete it with `rm /mnt/swapfile` if you'd like.
 
