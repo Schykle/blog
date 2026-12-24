@@ -36,7 +36,7 @@ Inside this script, you'll need very little, just a shebang (#!) and one command
 toolbox run syncthing
 ```
 
-Save this file wherever you please and call it something reasonable like `syncthing.sh` make sure it's executable! You can do this with `chmod +x /path/to/syncthing.sh`
+Save this file wherever you please and call it something reasonable like `syncthing.sh`. Make sure it's executable! You can do this with `chmod +x /path/to/syncthing.sh`
 
 The next step will be to create a systemd service file. We're going to create a user service, not a system service. This will be responsible for triggering the start of the Syncthing app we've just installed in Toolbox.
 
