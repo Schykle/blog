@@ -12,13 +12,13 @@ A number of years back, I had written a guide of sorts for a clean Fedora Silver
 
 #### Prerequisites
 
-There’s a few important steps we want to do before popping in that USB stick and proceeding with the installation. The first, clearing the internal SSD and configuring the appropriate Secure Boot settings. By default, the XPS 13 ships Windows 11 and only accepts Windows’ Secure Boot keys. I use the secure erase function via the system UEFI menu. This ensures that there’s no data on the internal SSD, though this isn’t strictly necessary, it makes it easy not to worry about potential errors when the installer tries to read partitions on the drive.
+There are a few important steps we want to do before popping in that USB stick and proceeding with the installation. The first, clearing the internal SSD and configuring the appropriate Secure Boot settings. By default, the XPS 13 ships Windows 11 and only accepts Windows’ Secure Boot keys. I use the secure erase function via the system UEFI menu. This ensures that there’s no data on the internal SSD, though this isn’t strictly necessary, it makes it easy not to worry about potential errors when the installer tries to read partitions on the drive.
 
 As for the Secure Boot settings, enable “custom settings” in the UEFI and enable “Microsoft UEFI CA”. This will allow the system to recognize the shim that Fedora will provide/use. I spent a looong time troubleshooting this, and some distributions will just not work at all, but Fedora seems to have the shim shams to whim wham!
 
 #### The installation
 
-Plug that USB drive into the system and power it on. It should boot into the right device as there's no longer an operating system on the internal SSD. Alternatively, you can always smack the F12 button to get to the boot device menu! Select "Install Fedora 45" at the top, and hit Enter. After a few moments, the system should eventually boot into the new web-based installer. It's nice, clean, and fairly self-explanatory. Most of it is just a matter of hitting next/continue until it's done. The only settings I really advice paying attention to are the disk encryption option (ENCRYPT YOUR INSTALL, THERE IS ZERO REASON YOU SHOULD BE SKIPPING THIS!) and setting the system hostname, which by default just tries to guess based on what your network assigns to it. Continue until the last step, wait until the system finishes installation, and hit that beautiful blue "Reboot" button!
+Plug that USB drive into the system and power it on. It should boot into the right device as there's no longer an operating system on the internal SSD. Alternatively, you can always smack the F12 button to get to the boot device menu! Select "Install Fedora 45" at the top, and hit Enter. After a few moments, the system should eventually boot into the new web-based installer. It's nice, clean, and fairly self-explanatory. Most of it is just a matter of hitting next/continue until it's done. The only settings I really advise paying attention to are the disk encryption option (ENCRYPT YOUR INSTALL, THERE IS ZERO REASON YOU SHOULD BE SKIPPING THIS!) and setting the system hostname, which by default just tries to guess based on what your network assigns to it. Continue until the last step, wait until the system finishes installation, and hit that beautiful blue "Reboot" button!
 
 ### The actually interesting and opinionated part!
 
@@ -43,7 +43,7 @@ In the past, I used to just remove the Fedora Flatpak repository entirely, but t
 
 #### Other extraneous packages I remove...
 
-If you'd like, there's a few other things I remove as someone who does not use GNOME extensions or the classic session. I also remove the Fedora Bookmarks package, among a couple of other things. Similar to the initial section of the previous command block, these would be removed with `rpm-ostree override remove`.
+If you'd like, there are a few other things I remove as someone who does not use GNOME extensions or the classic session. I also remove the Fedora Bookmarks package, among a couple of other things. Similar to the initial section of the previous command block, these would be removed with `rpm-ostree override remove`.
 
 Packages I remove:
 ```
