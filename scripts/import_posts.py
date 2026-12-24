@@ -20,8 +20,9 @@ import tempfile
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import unquote
+from typing import Any, Dict, List, Optional, Set, Tuple
+from urllib.parse import unquote, urlparse
+from urllib.request import Request, urlopen
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
@@ -123,6 +124,10 @@ def parse_date_string(value: str) -> Optional[datetime]:
     return None
 
 
+def unescape_markdown(text: str) -> str:
+    return re.sub(r"\\([\\`*_{}\[\]()#+\-.!>~])", r"\1", text)
+
+
 def extract_title_and_body(meta: Dict[str, Any], body: str, fallback_stem: str) -> Tuple[str, str]:
     fm_title = str(meta.get("title", "")).strip()
     lines = body.split("\n")
@@ -136,7 +141,7 @@ def extract_title_and_body(meta: Dict[str, Any], body: str, fallback_stem: str) 
     if first_idx is not None:
         m = re.match(r"^#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$", lines[first_idx])
         if m:
-            heading_title = m.group(1).strip()
+            heading_title = unescape_markdown(m.group(1).strip())
 
     if fm_title:
         if heading_title and heading_title.lower() == fm_title.lower() and first_idx is not None:
@@ -154,19 +159,67 @@ def is_remote_or_root_url(url: str) -> bool:
     return u.startswith(("http://", "https://", "data:", "mailto:", "//", "/assets/", "#"))
 
 
+def _matches_download_domain(url: str, domains: Set[str]) -> bool:
+    if not domains:
+        return False
+    parsed = urlparse(url.strip())
+    if parsed.scheme.lower() not in ("http", "https"):
+        return False
+    host = (parsed.hostname or "").lower()
+    return any(host == d or host.endswith("." + d) for d in domains)
+
+
 def copy_and_rewrite_images(
     body: str,
     source_dir: Path,
     slug: str,
     images_root: Path,
     dry_run: bool,
-) -> Tuple[str, List[Tuple[Path, Path]]]:
-    copied: List[Tuple[Path, Path]] = []
+    download_domains: Optional[Set[str]] = None,
+) -> Tuple[str, List[Tuple[str, Path]]]:
+    copied: List[Tuple[str, Path]] = []
     seen_targets: Dict[str, str] = {}
+    dl_domains = {d.lower().strip() for d in (download_domains or set()) if d.strip()}
+
+    def unique_dest(filename: str, existing_source: Optional[Path] = None) -> Path:
+        dest_dir = images_root / slug
+        dest_name = re.sub(r"[^a-zA-Z0-9._-]+", "-", filename)
+        dest_path = dest_dir / dest_name
+        counter = 2
+        while dest_path.exists():
+            if existing_source is not None and dest_path.resolve() == existing_source:
+                break
+            if existing_source is None:
+                break
+            stem = Path(dest_name).stem
+            suffix = Path(dest_name).suffix
+            dest_path = dest_dir / f"{stem}-{counter}{suffix}"
+            counter += 1
+        return dest_path
 
     def relocate(raw_url: str) -> str:
         clean_url = raw_url.strip()
-        if not clean_url or is_remote_or_root_url(clean_url):
+        if not clean_url:
+            return raw_url
+
+        if _matches_download_domain(clean_url, dl_domains):
+            if clean_url in seen_targets:
+                return seen_targets[clean_url]
+            parsed = urlparse(clean_url)
+            filename = Path(unquote(parsed.path)).name or "image"
+            dest_path = unique_dest(filename)
+            new_url = f"/assets/images/{slug}/{dest_path.name}"
+            seen_targets[clean_url] = new_url
+            copied.append((clean_url, dest_path))
+            if not dry_run:
+                dest_path.parent.mkdir(parents=True, exist_ok=True)
+                req = Request(clean_url, headers={"User-Agent": "SchykleBlogImporter/1.0"})
+                with urlopen(req, timeout=30) as resp:
+                    data = resp.read()
+                dest_path.write_bytes(data)
+            return new_url
+
+        if is_remote_or_root_url(clean_url):
             return raw_url
         path_part = unquote(clean_url.split("#", 1)[0].split("?", 1)[0])
         if path_part.startswith("/"):
@@ -178,21 +231,12 @@ def copy_and_rewrite_images(
         if cache_key in seen_targets:
             return seen_targets[cache_key]
 
-        dest_dir = images_root / slug
-        dest_name = re.sub(r"[^a-zA-Z0-9._-]+", "-", src_img.name)
-        dest_path = dest_dir / dest_name
-        counter = 2
-        while dest_path.exists() and dest_path.resolve() != src_img:
-            stem = Path(dest_name).stem
-            suffix = Path(dest_name).suffix
-            dest_path = dest_dir / f"{stem}-{counter}{suffix}"
-            counter += 1
-
+        dest_path = unique_dest(src_img.name, existing_source=src_img)
         new_url = f"/assets/images/{slug}/{dest_path.name}"
         seen_targets[cache_key] = new_url
-        copied.append((src_img, dest_path))
+        copied.append((str(src_img), dest_path))
         if not dry_run:
-            dest_dir.mkdir(parents=True, exist_ok=True)
+            dest_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src_img, dest_path)
         return new_url
 
@@ -294,6 +338,7 @@ def import_one_record(
     overwrite: bool,
     dry_run: bool,
     label: str,
+    download_domains: Optional[Set[str]] = None,
 ) -> Tuple[str, Optional[Path], int]:
     if slug in RESERVED_SLUGS:
         slug = f"{slug}-post"
@@ -303,7 +348,9 @@ def import_one_record(
         return "skipped", None, 0
 
     out_path = existing[slug] if (slug in existing and overwrite) else dest_dir / f"{date_dt.strftime('%Y-%m-%d')}-{slug}.md"
-    new_body, copied_imgs = copy_and_rewrite_images(body, source_dir, slug, images_root, dry_run=dry_run)
+    new_body, copied_imgs = copy_and_rewrite_images(
+        body, source_dir, slug, images_root, dry_run=dry_run, download_domains=download_domains
+    )
     content = format_post_markdown(title, date_dt, slug, new_body, extra_meta)
 
     prefix = "DRY-RUN" if dry_run else ("OVERWRITE" if slug in existing else "IMPORT")
@@ -326,6 +373,7 @@ def process_markdown_file(
     existing: Dict[str, Path],
     overwrite: bool,
     dry_run: bool,
+    download_domains: Optional[Set[str]] = None,
 ) -> Tuple[str, Optional[Path], int]:
     raw = path.read_text(encoding="utf-8", errors="replace")
     meta, body = parse_frontmatter(raw)
@@ -361,6 +409,7 @@ def process_markdown_file(
         overwrite=overwrite,
         dry_run=dry_run,
         label=str(path.name),
+        download_domains=download_domains,
     )
 
 
@@ -372,6 +421,7 @@ def process_json_file(
     existing: Dict[str, Path],
     overwrite: bool,
     dry_run: bool,
+    download_domains: Optional[Set[str]] = None,
 ) -> Tuple[int, int, int]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     records = extract_writeas_records(raw)
@@ -402,6 +452,7 @@ def process_json_file(
             overwrite=overwrite,
             dry_run=dry_run,
             label=f"{path.name}#{slug}",
+            download_domains=download_domains,
         )
         if status == "imported":
             imported += 1
@@ -418,6 +469,7 @@ def process_source_path(
     images_root: Path,
     overwrite: bool,
     dry_run: bool,
+    download_domains: Optional[Set[str]] = None,
 ) -> Tuple[int, int, int]:
     existing = existing_slugs_in_dir(dest_dir)
     imported = skipped = images = 0
@@ -445,6 +497,7 @@ def process_source_path(
                 existing=existing,
                 overwrite=overwrite,
                 dry_run=dry_run,
+                download_domains=download_domains,
             )
             if status == "imported":
                 imported += 1
@@ -460,6 +513,7 @@ def process_source_path(
                 existing=existing,
                 overwrite=overwrite,
                 dry_run=dry_run,
+                download_domains=download_domains,
             )
             imported += imp
             skipped += skp
@@ -481,6 +535,7 @@ def process_source_path(
             existing=existing,
             overwrite=overwrite,
             dry_run=dry_run,
+            download_domains=download_domains,
         )
     elif source.suffix.lower() in {".md", ".markdown", ".txt"}:
         status, _, img_count = process_markdown_file(
@@ -490,6 +545,7 @@ def process_source_path(
             existing=existing,
             overwrite=overwrite,
             dry_run=dry_run,
+            download_domains=download_domains,
         )
         imported = 1 if status == "imported" else 0
         skipped = 1 if status == "skipped" else 0
@@ -530,6 +586,11 @@ def main() -> int:
     parser.add_argument("--dest", type=Path, default=DEFAULT_POSTS_DIR, help="Destination posts directory (default: posts/)")
     parser.add_argument("--dry-run", action="store_true", help="Preview changes without writing files")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing posts with the same slug")
+    parser.add_argument(
+        "--download-media-domains",
+        default="",
+        help="Comma-separated remote image domains to download into assets/images/ (e.g. i.snap.as,snap.as)",
+    )
     parser.add_argument("--push", action="store_true", help="Commit and push imported posts/assets to GitHub")
     args = parser.parse_args()
 
@@ -554,12 +615,14 @@ def main() -> int:
     else:
         images_root = dest_dir.parent / "assets" / "images"
 
+    download_domains = {d.strip().lower() for d in args.download_media_domains.split(",") if d.strip()}
     imported, skipped, images = process_source_path(
         source,
         dest_dir=dest_dir,
         images_root=images_root,
         overwrite=args.overwrite,
         dry_run=args.dry_run,
+        download_domains=download_domains,
     )
 
     verb = "Would import" if args.dry_run else "Imported"

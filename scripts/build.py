@@ -36,6 +36,14 @@ DEFAULT_OUTPUT_DIR = ROOT_DIR / "_site"
 RESERVED_SLUGS = {"archive", "assets", "feed", "404", "index", "page"}
 
 try:
+    from markdown_it import MarkdownIt  # type: ignore
+
+    HAS_MARKDOWN_IT = True
+except ImportError:
+    MarkdownIt = None
+    HAS_MARKDOWN_IT = False
+
+try:
     import markdown as md_lib  # type: ignore
 
     HAS_MARKDOWN = True
@@ -219,6 +227,10 @@ def format_short_date(dt: datetime) -> str:
     return f"{dt.strftime('%b')} {dt.day}"
 
 
+def unescape_markdown(text: str) -> str:
+    return re.sub(r"\\([\\`*_{}\[\]()#+\-.!>~])", r"\1", text)
+
+
 def extract_title_and_body(meta: Dict[str, Any], body: str, stem: str) -> Tuple[str, str]:
     fm_title = str(meta.get("title", "")).strip()
     lines = body.split("\n")
@@ -233,7 +245,7 @@ def extract_title_and_body(meta: Dict[str, Any], body: str, stem: str) -> Tuple[
     if first_idx is not None:
         m = re.match(r"^#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$", lines[first_idx])
         if m:
-            heading_title = m.group(1).strip()
+            heading_title = unescape_markdown(m.group(1).strip())
 
     if fm_title:
         if heading_title and heading_title.lower() == fm_title.lower() and first_idx is not None:
@@ -293,6 +305,14 @@ def _render_inline_md(text: str) -> str:
 
     # Inline code spans
     text = re.sub(r"`([^`]+)`", lambda m: stash(f"<code>{html.escape(m.group(1))}</code>"), text)
+    # HTML comments
+    text = re.sub(r"<!--.*?-->", lambda m: stash(""), text)
+    # Markdown backslash escapes (e.g. Pop!\_OS -> Pop!_OS)
+    text = re.sub(
+        r"\\([\\`*_{}\[\]()#+\-.!>~])",
+        lambda m: stash(html.escape(m.group(1), quote=False)),
+        text,
+    )
     # Raw inline HTML tags we want to preserve (e.g. <br>, <img>, <a>, <em>, <strong>, <span>)
     text = re.sub(r"</?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^<>]*)?/?>", lambda m: stash(m.group(0)), text)
     # Escape remaining special chars
@@ -399,11 +419,16 @@ def _fallback_markdown(md_text: str) -> str:
             out.append(f"<ul>{li_html}</ul>")
             continue
 
-        # Ordered list
-        if re.match(r"^[ \t]*\d+\.[ \t]+", line):
+        # Standalone HTML comment
+        if re.match(r"^<!--.*-->$", stripped):
+            i += 1
+            continue
+
+        # Ordered list (supports both 1. and 1))
+        if re.match(r"^[ \t]*\d+[.)][ \t]+", line):
             items = []
-            while i < n and re.match(r"^[ \t]*\d+\.[ \t]+", lines[i]):
-                items.append(re.sub(r"^[ \t]*\d+\.[ \t]+", "", lines[i]))
+            while i < n and re.match(r"^[ \t]*\d+[.)][ \t]+", lines[i]):
+                items.append(re.sub(r"^[ \t]*\d+[.)][ \t]+", "", lines[i]))
                 i += 1
             li_html = "".join(f"<li>{_render_inline_md(item.strip())}</li>" for item in items)
             out.append(f"<ol>{li_html}</ol>")
@@ -431,9 +456,11 @@ def _fallback_markdown(md_text: str) -> str:
                 break
             if cur.lstrip().startswith(">"):
                 break
-            if re.match(r"^[ \t]*[-*+][ \t]+", cur) or re.match(r"^[ \t]*\d+\.[ \t]+", cur):
+            if re.match(r"^[ \t]*[-*+][ \t]+", cur) or re.match(r"^[ \t]*\d+[.)][ \t]+", cur):
                 break
             if re.match(r"^(?:-[ \t]*){3,}$|^(?:\*[ \t]*){3,}$|^(?:_[ \t]*){3,}$", cur_s):
+                break
+            if re.match(r"^<!--.*-->$", cur_s):
                 break
             para_lines.append(cur)
             i += 1
@@ -451,7 +478,12 @@ def _fallback_markdown(md_text: str) -> str:
 
 def render_markdown(md_text: str) -> str:
     global _FALLBACK_NOTICE_PRINTED
-    if HAS_MARKDOWN and md_lib is not None:
+    if HAS_MARKDOWN_IT and MarkdownIt is not None:
+        md_engine = MarkdownIt("commonmark", {"html": True, "typographer": True}).enable(
+            ["table", "strikethrough"]
+        )
+        html_out = md_engine.render(md_text)
+    elif HAS_MARKDOWN and md_lib is not None:
         html_out = md_lib.markdown(
             md_text,
             extensions=[
@@ -466,8 +498,8 @@ def render_markdown(md_text: str) -> str:
     else:
         if not _FALLBACK_NOTICE_PRINTED:
             print(
-                "Note: 'markdown' package not installed locally; using built-in fallback renderer "
-                "(GitHub Actions installs requirements.txt for full Markdown extensions)."
+                "Note: 'markdown-it-py' not installed locally; using built-in fallback renderer "
+                "(GitHub Actions installs requirements.txt for full CommonMark support)."
             )
             _FALLBACK_NOTICE_PRINTED = True
         html_out = _fallback_markdown(md_text)
