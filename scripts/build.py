@@ -14,18 +14,21 @@ import html
 import http.server
 import json
 import math
+import mimetypes
 import os
 import re
 import shutil
 import socketserver
+import struct
 import subprocess
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.utils import format_datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from xml.sax.saxutils import escape as xml_escape
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -66,6 +69,8 @@ class Post:
     source_path: Path
     tags: List[str] = field(default_factory=list)
     draft: bool = False
+    image: str = ""
+    image_alt: str = ""
 
 
 def load_site_config(path: Path) -> Dict[str, Any]:
@@ -78,6 +83,8 @@ def load_site_config(path: Path) -> Dict[str, Any]:
     cfg.setdefault("language", "en")
     cfg.setdefault("posts_per_page", 10)
     cfg.setdefault("mastodon", "")
+    cfg.setdefault("og_image", "")
+    cfg.setdefault("og_image_alt", "")
     return cfg
 
 
@@ -527,6 +534,151 @@ def make_summary(meta: Dict[str, Any], body_html: str) -> str:
     return cut.rstrip(".,;:") + "…"
 
 
+class _FirstImageParser(HTMLParser):
+    """Extract the first non-data <img> element's (src, alt) from HTML."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.image: Optional[Tuple[str, str]] = None
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        self._check(tag, attrs)
+
+    def handle_startendtag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        self._check(tag, attrs)
+
+    def _check(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        if self.image is not None or tag.lower() != "img":
+            return
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        src = attr_map.get("src", "").strip()
+        if not src or src.lower().startswith("data:"):
+            return
+        alt = attr_map.get("alt", "").strip()
+        self.image = (src, alt)
+
+
+def extract_post_image(meta: Dict[str, Any], body_html: str) -> Tuple[str, str]:
+    for key in ("image", "thumbnail", "og_image"):
+        val = str(meta.get(key, "")).strip()
+        if val:
+            alt = str(meta.get("image_alt") or meta.get("og_image_alt") or "").strip()
+            return val, alt
+
+    parser = _FirstImageParser()
+    parser.feed(body_html)
+    if parser.image is not None:
+        return parser.image
+    return "", ""
+
+
+def resolve_absolute_url(site_url: str, raw_url: str) -> str:
+    url = raw_url.strip()
+    if not url:
+        return ""
+    lower = url.lower()
+    if lower.startswith(("http://", "https://")):
+        return url
+    if url.startswith("//"):
+        return f"https:{url}"
+
+    parts = urlsplit(url)
+    raw_path = parts.path if parts.path.startswith("/") else f"/{parts.path}"
+    encoded_path = quote(unquote(raw_path), safe="/-_.~")
+    relative = urlunsplit(("", "", encoded_path, parts.query, parts.fragment))
+    base = site_url.rstrip("/")
+    return f"{base}{relative}" if base else relative
+
+
+def resolve_local_asset_path(site_url: str, image_src: str) -> Optional[Path]:
+    src = image_src.strip()
+    if not src:
+        return None
+    base = site_url.rstrip("/")
+    if base and src.startswith(base):
+        src = src[len(base) :]
+    parsed_path = unquote(urlsplit(src).path)
+    if parsed_path.startswith("/assets/"):
+        rel = parsed_path[len("/assets/") :]
+    elif parsed_path.startswith("assets/"):
+        rel = parsed_path[len("assets/") :]
+    else:
+        return None
+
+    assets_root = DEFAULT_ASSETS_DIR.resolve()
+    candidate = (assets_root / rel).resolve()
+    try:
+        candidate.relative_to(assets_root)
+    except ValueError:
+        return None
+    return candidate if candidate.is_file() else None
+
+
+def get_image_metadata(path: Path) -> Tuple[Optional[int], Optional[int], Optional[str]]:
+    mime_guess = mimetypes.guess_type(path.name)[0]
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None, None, mime_guess
+
+    # PNG: 8-byte signature + IHDR chunk (width, height at bytes 16..24)
+    if len(data) >= 24 and data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+        width, height = struct.unpack(">II", data[16:24])
+        return width, height, "image/png"
+
+    # GIF: GIF87a / GIF89a header + little-endian width, height at bytes 6..10
+    if len(data) >= 10 and data[:6] in (b"GIF87a", b"GIF89a"):
+        width, height = struct.unpack("<HH", data[6:10])
+        return width, height, "image/gif"
+
+    # WebP: RIFF....WEBP followed by VP8 / VP8L / VP8X chunk
+    if len(data) >= 30 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        chunk = data[12:16]
+        if chunk == b"VP8X" and len(data) >= 30:
+            width = 1 + int.from_bytes(data[24:27], "little")
+            height = 1 + int.from_bytes(data[27:30], "little")
+            return width, height, "image/webp"
+        if chunk == b"VP8L" and len(data) >= 25 and data[20] == 0x2F:
+            b1, b2, b3, b4 = data[21:25]
+            width = 1 + (((b2 & 0x3F) << 8) | b1)
+            height = 1 + (((b4 & 0x0F) << 10) | (b3 << 2) | ((b2 & 0xC0) >> 6))
+            return width, height, "image/webp"
+        if chunk == b"VP8 " and len(data) >= 30 and data[23:26] == b"\x9d\x01\x2a":
+            width, height = struct.unpack("<HH", data[26:30])
+            return width & 0x3FFF, height & 0x3FFF, "image/webp"
+        return None, None, "image/webp"
+
+    # JPEG: SOI (0xFFD8) followed by segments until SOF marker
+    if len(data) >= 4 and data[:2] == b"\xff\xd8":
+        i = 2
+        length = len(data)
+        while i < length:
+            while i < length and data[i] != 0xFF:
+                i += 1
+            while i < length and data[i] == 0xFF:
+                i += 1
+            if i >= length:
+                break
+            marker = data[i]
+            i += 1
+            if marker in (0xD8, 0xD9, 0x01) or (0xD0 <= marker <= 0xD7):
+                continue
+            if i + 2 > length:
+                break
+            seg_len = struct.unpack(">H", data[i : i + 2])[0]
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                if i + 7 <= length:
+                    height, width = struct.unpack(">HH", data[i + 3 : i + 7])
+                    return width, height, "image/jpeg"
+                break
+            if seg_len < 2:
+                break
+            i += seg_len
+        return None, None, "image/jpeg"
+
+    return None, None, mime_guess
+
+
 def load_posts(posts_dir: Path, include_drafts: bool = False) -> List[Post]:
     if not posts_dir.exists():
         return []
@@ -560,6 +712,7 @@ def load_posts(posts_dir: Path, include_drafts: bool = False) -> List[Post]:
         body_html = render_markdown(clean_body)
         summary = make_summary(meta, body_html)
         tags = parse_tags(meta.get("tags", ""))
+        image, image_alt = extract_post_image(meta, body_html)
 
         posts.append(
             Post(
@@ -573,6 +726,8 @@ def load_posts(posts_dir: Path, include_drafts: bool = False) -> List[Post]:
                 source_path=path,
                 tags=tags,
                 draft=draft,
+                image=image,
+                image_alt=image_alt,
             )
         )
 
@@ -594,6 +749,8 @@ def render_base_html(
     header_html: str,
     main_html: str,
     og_type: str = "website",
+    og_image: Optional[str] = None,
+    og_image_alt: Optional[str] = None,
     extra_head: str = "",
 ) -> str:
     site_title = html.escape(site["title"])
@@ -609,6 +766,56 @@ def render_base_html(
         if site.get("mastodon")
         else ""
     )
+
+    explicit_image = (og_image or "").strip()
+    if explicit_image:
+        effective_image = explicit_image
+        effective_alt = (og_image_alt or "").strip() or page_title
+    else:
+        effective_image = str(site.get("og_image", "")).strip()
+        default_alt = (
+            f"{site['title']} — {site['subtitle']}"
+            if site.get("subtitle")
+            else site["title"]
+        )
+        effective_alt = (
+            (og_image_alt or "").strip()
+            or str(site.get("og_image_alt", "")).strip()
+            or default_alt
+        )
+
+    abs_image_url = resolve_absolute_url(site_url, effective_image)
+    social_meta_lines: List[str] = []
+    if abs_image_url:
+        esc_image = html.escape(abs_image_url, quote=True)
+        esc_image_alt = html.escape(effective_alt, quote=True)
+        social_meta_lines.append(f'  <meta property="og:image" content="{esc_image}">')
+        local_path = resolve_local_asset_path(site_url, abs_image_url)
+        if local_path is not None:
+            width, height, mime_type = get_image_metadata(local_path)
+            if mime_type:
+                social_meta_lines.append(
+                    f'  <meta property="og:image:type" content="{html.escape(mime_type, quote=True)}">'
+                )
+            if width and height:
+                social_meta_lines.append(
+                    f'  <meta property="og:image:width" content="{width}">'
+                )
+                social_meta_lines.append(
+                    f'  <meta property="og:image:height" content="{height}">'
+                )
+        social_meta_lines.append(f'  <meta property="og:image:alt" content="{esc_image_alt}">')
+        social_meta_lines.append('  <meta name="twitter:card" content="summary_large_image">')
+        social_meta_lines.append(f'  <meta name="twitter:title" content="{esc_page_title}">')
+        social_meta_lines.append(f'  <meta name="twitter:description" content="{esc_desc}">')
+        social_meta_lines.append(f'  <meta name="twitter:image" content="{esc_image}">')
+        social_meta_lines.append(f'  <meta name="twitter:image:alt" content="{esc_image_alt}">')
+    else:
+        social_meta_lines.append('  <meta name="twitter:card" content="summary">')
+        social_meta_lines.append(f'  <meta name="twitter:title" content="{esc_page_title}">')
+        social_meta_lines.append(f'  <meta name="twitter:description" content="{esc_desc}">')
+
+    social_meta_block = "\n" + "\n".join(social_meta_lines)
     year = datetime.now(timezone.utc).year
 
     return f"""<!DOCTYPE html>
@@ -624,7 +831,7 @@ def render_base_html(
   <meta property="og:title" content="{esc_page_title}">
   <meta property="og:description" content="{esc_desc}">
   <meta property="og:type" content="{html.escape(og_type, quote=True)}">
-  <meta property="og:url" content="{esc_canonical}">
+  <meta property="og:url" content="{esc_canonical}">{social_meta_block}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=swap" rel="stylesheet">
@@ -791,6 +998,8 @@ def render_post_page(
         header_html=render_post_header(site),
         main_html=main_html,
         og_type="article",
+        og_image=post.image or None,
+        og_image_alt=(post.image_alt or post.title) if post.image else None,
         extra_head=extra_head,
     )
 
