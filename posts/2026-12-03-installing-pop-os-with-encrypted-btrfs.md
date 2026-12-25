@@ -157,5 +157,3 @@ Documentation referenced for this guide:
 [Debian initramfs-tools manpage](https://manpages.debian.org/testing/initramfs-tools/update-initramfs.8.en.html)
 
 [Arch Linux chroot manpage](https://wiki.archlinux.org/title/Chroot)
-
-<!--comment-->
