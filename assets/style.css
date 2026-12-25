@@ -1,3 +1,9 @@
+@property --media-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -50,6 +56,13 @@
   --selection-text: var(--sage-700);
   --accent-bar-start: var(--sage-100);
   --accent-bar-end: var(--lavender-200);
+  --media-border-1: var(--sage-100);
+  --media-border-2: var(--sage-200);
+  --media-border-3: var(--sage-300);
+  --media-border-4: var(--lavender-400);
+  --media-border-5: var(--lavender-300);
+  --media-border-6: var(--lavender-200);
+  --media-shadow: rgba(74, 37, 134, 0.10);
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -81,6 +94,13 @@
     --selection-text: var(--lavender-100);
     --accent-bar-start: var(--sage-400);
     --accent-bar-end: var(--lavender-500);
+    --media-border-1: var(--sage-100);
+    --media-border-2: var(--sage-300);
+    --media-border-3: var(--sage-500);
+    --media-border-4: var(--lavender-500);
+    --media-border-5: var(--lavender-300);
+    --media-border-6: var(--lavender-200);
+    --media-shadow: rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -405,12 +425,62 @@ main {
   margin-bottom: 0;
 }
 
-.post-content img {
+@keyframes media-border-flow {
+  from {
+    --media-border-angle: 0deg;
+  }
+  to {
+    --media-border-angle: 360deg;
+  }
+}
+
+.post-content img,
+.post-content video {
   display: block;
   max-width: 100%;
   height: auto;
   margin: 1.75rem auto;
-  border-radius: 6px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    conic-gradient(
+      from var(--media-border-angle, 135deg),
+      var(--media-border-1) 0%,
+      var(--media-border-2) 18%,
+      var(--media-border-3) 34%,
+      var(--media-border-4) 52%,
+      var(--media-border-5) 70%,
+      var(--media-border-6) 86%,
+      var(--media-border-1) 100%
+    ) border-box;
+  box-shadow: 0 2px 14px var(--media-shadow);
+  animation: media-border-flow 8s linear infinite;
+}
+
+@supports (background: conic-gradient(in oklab, red, blue)) {
+  .post-content img,
+  .post-content video {
+    background:
+      linear-gradient(var(--bg), var(--bg)) padding-box,
+      conic-gradient(
+        from var(--media-border-angle, 135deg) in oklab,
+        var(--media-border-1) 0%,
+        var(--media-border-2) 18%,
+        var(--media-border-3) 34%,
+        var(--media-border-4) 52%,
+        var(--media-border-5) 70%,
+        var(--media-border-6) 86%,
+        var(--media-border-1) 100%
+      ) border-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-content img,
+  .post-content video {
+    animation: none;
+  }
 }
 
 .post-content hr {
