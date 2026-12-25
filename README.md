@@ -55,6 +55,8 @@ title: "Post Title"
 date: "2026-12-24"
 slug: custom-url-slug   # optional
 summary: "Short teaser" # optional (used for meta description)
+image: "/assets/images/cover.png" # optional (overrides first post image / site default thumbnail)
+image_alt: "Cover description"    # optional (alt text for social preview image)
 tags: [linux, notes]    # optional
 draft: false            # optional
 ---
@@ -72,5 +74,6 @@ Once DNS propagates, open **Settings → Pages** in `Schykle/blog` and enable **
 
 ## Customization
 
-- **Site title, subtitle, URL, Mastodon link, posts per page:** edit `site.json`.
+- **Site title, subtitle, URL, Mastodon link, posts per page, default social preview (`og_image` / `og_image_alt`):** edit `site.json`.
+- **Default social preview image:** replace `assets/images/og-default.png` (recommended `1200×630`). Individual posts automatically use their first image, or the site default if they have none.
 - **Colors, spacing, typography:** edit `assets/style.css`.

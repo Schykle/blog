@@ -5,5 +5,7 @@
   "url": "https://blog.schykle.com",
   "language": "en",
   "posts_per_page": 10,
-  "mastodon": "https://mastodon.schykle.com/@schykle"
+  "mastodon": "https://mastodon.schykle.com/@schykle",
+  "og_image": "/assets/images/og-default.png",
+  "og_image_alt": "Schykle's Blog — The consistently inconsistent ramblings of a technically inclined madman."
 }
