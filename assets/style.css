@@ -384,9 +384,10 @@ main {
 .site-nav {
   margin-top: 1rem;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   font-size: 0.875rem;
 }
 
@@ -409,8 +410,10 @@ main {
   width: 100%;
   padding: 1.25rem 1.5rem;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem 1rem;
   font-size: 0.9375rem;
   border-bottom: 1px solid var(--border);
 }
@@ -432,7 +435,9 @@ main {
 
 .post-header .post-header-nav {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
   font-size: 0.875rem;
 }
 

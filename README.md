@@ -74,6 +74,6 @@ Once DNS propagates, open **Settings → Pages** in `Schykle/blog` and enable **
 
 ## Customization
 
-- **Site title, subtitle, URL, posts per page, default social preview (`og_image` / `og_image_alt`):** edit `site.json`.
+- **Site title, subtitle, URL, homepage link (`homepage_url` / `homepage_label`), posts per page, default social preview (`og_image` / `og_image_alt`):** edit `site.json`.
 - **Default social preview image:** replace `assets/images/og-default.png` (recommended `1200×630`). Individual posts automatically use their first image, or the site default if they have none.
 - **Colors, spacing, typography:** edit `assets/style.css`.
