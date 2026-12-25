@@ -3,6 +3,8 @@
   "subtitle": "The consistently inconsistent ramblings of a technically inclined madman.",
   "author": "Schykle",
   "url": "https://blog.schykle.com",
+  "homepage_url": "https://schykle.com",
+  "homepage_label": "Home",
   "language": "en",
   "posts_per_page": 10,
   "og_image": "/assets/images/og-default.png",

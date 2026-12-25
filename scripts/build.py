@@ -80,11 +80,22 @@ def load_site_config(path: Path) -> Dict[str, Any]:
     cfg.setdefault("subtitle", "")
     cfg.setdefault("author", "")
     cfg["url"] = str(cfg.get("url", "")).rstrip("/")
+    cfg["homepage_url"] = str(cfg.get("homepage_url", "")).strip()
+    cfg.setdefault("homepage_label", "")
     cfg.setdefault("language", "en")
     cfg.setdefault("posts_per_page", 10)
     cfg.setdefault("og_image", "")
     cfg.setdefault("og_image_alt", "")
     return cfg
+
+
+def get_homepage_link(site: Dict[str, Any]) -> Tuple[str, str]:
+    raw_url = str(site.get("homepage_url", "")).strip()
+    if not raw_url:
+        return "", ""
+    url = raw_url if raw_url.lower().startswith(("http://", "https://")) else f"https://{raw_url.lstrip('/')}"
+    label = str(site.get("homepage_label", "")).strip() or (urlsplit(url).netloc or url)
+    return url, label
 
 
 def slugify(text: str) -> str:
@@ -811,6 +822,13 @@ def render_base_html(
 
     social_meta_block = "\n" + "\n".join(social_meta_lines)
     year = datetime.now(timezone.utc).year
+    homepage_url, homepage_label = get_homepage_link(site)
+    footer_homepage_html = (
+        f'<span class="sep">&middot;</span>'
+        f'<a href="{html.escape(homepage_url, quote=True)}" rel="me">{html.escape(homepage_label)}</a>'
+        if homepage_url
+        else ""
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
@@ -839,7 +857,7 @@ def render_base_html(
   </main>
   <footer class="site-footer">
     <hr>
-    <p>&copy; {year} {author}<span class="sep">&middot;</span><a href="/archive/">Archive</a><span class="sep">&middot;</span><a href="/feed.xml">RSS</a></p>
+    <p>&copy; {year} {author}{footer_homepage_html}<span class="sep">&middot;</span><a href="/archive/">Archive</a><span class="sep">&middot;</span><a href="/feed.xml">RSS</a></p>
   </footer>
 </body>
 </html>
@@ -851,9 +869,15 @@ def render_home_header(site: Dict[str, Any], current: str = "home") -> str:
     subtitle = html.escape(site.get("subtitle", ""))
     subtitle_html = f'\n    <p class="site-subtitle">{subtitle}</p>' if subtitle else ""
     archive_current = ' aria-current="page"' if current == "archive" else ""
+    homepage_url, homepage_label = get_homepage_link(site)
+    homepage_nav_html = (
+        f'\n      <a href="{html.escape(homepage_url, quote=True)}" rel="me">{html.escape(homepage_label)}</a>'
+        if homepage_url
+        else ""
+    )
     return f"""  <header class="site-header">
     <h1 class="site-title"><a href="/">{title}</a></h1>{subtitle_html}
-    <nav class="site-nav" aria-label="Primary">
+    <nav class="site-nav" aria-label="Primary">{homepage_nav_html}
       <a href="/archive/"{archive_current}>Archive</a>
       <a href="/feed.xml">RSS</a>
     </nav>
@@ -862,9 +886,15 @@ def render_home_header(site: Dict[str, Any], current: str = "home") -> str:
 
 def render_post_header(site: Dict[str, Any]) -> str:
     title = html.escape(site["title"])
+    homepage_url, homepage_label = get_homepage_link(site)
+    homepage_nav_html = (
+        f'\n      <a href="{html.escape(homepage_url, quote=True)}" rel="me">{html.escape(homepage_label)}</a>'
+        if homepage_url
+        else ""
+    )
     return f"""  <header class="post-header">
     <a class="brand" href="/">&larr; {title}</a>
-    <nav class="post-header-nav" aria-label="Primary">
+    <nav class="post-header-nav" aria-label="Primary">{homepage_nav_html}
       <a href="/archive/">Archive</a>
       <a href="/feed.xml">RSS</a>
     </nav>
