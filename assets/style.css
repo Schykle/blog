@@ -8,13 +8,13 @@
   color-scheme: light dark;
 
   /* Custom palette tokens */
-  --sage-100: #E9F3C7;
-  --sage-200: #C2CBA6;
-  --sage-300: #9DA486;
-  --sage-400: #7D8269;
-  --sage-500: #5B5F4C;
-  --sage-600: #383B2E;
-  --sage-700: #191A14;
+  --yellow-100: #FDF3BF;
+  --yellow-200: #F3DF93;
+  --yellow-300: #DEC46E;
+  --yellow-400: #BFA657;
+  --yellow-500: #7A6B38;
+  --yellow-600: #453D1F;
+  --yellow-700: #1F1C11;
 
   --lavender-100: #F6F4FD;
   --lavender-200: #D1C7F3;
@@ -44,25 +44,35 @@
   --code-bg: var(--neutral-100);
   --code-border: var(--neutral-200);
   --border: var(--lavender-200);
-  --tag-bg: var(--sage-100);
-  --tag-text: var(--sage-600);
-  --tag-border: var(--sage-200);
-  --quote-bg: var(--sage-100);
-  --quote-border: var(--sage-400);
-  --quote-text: var(--sage-600);
-  --nav-active-bg: var(--sage-100);
-  --nav-active-text: var(--sage-700);
-  --selection-bg: var(--sage-100);
-  --selection-text: var(--sage-700);
-  --accent-bar-start: var(--sage-100);
+  --tag-bg: var(--yellow-100);
+  --tag-text: var(--yellow-600);
+  --tag-border: var(--yellow-200);
+  --quote-bg: var(--yellow-100);
+  --quote-border: var(--yellow-400);
+  --quote-text: var(--yellow-600);
+  --nav-active-bg: var(--yellow-100);
+  --nav-active-text: var(--yellow-700);
+  --selection-bg: var(--yellow-100);
+  --selection-text: var(--yellow-700);
+  --accent-bar-start: var(--yellow-200);
   --accent-bar-end: var(--lavender-200);
-  --media-border-1: var(--sage-100);
-  --media-border-2: var(--sage-200);
-  --media-border-3: var(--sage-300);
+  --media-border-1: var(--yellow-100);
+  --media-border-2: var(--yellow-200);
+  --media-border-3: var(--yellow-300);
   --media-border-4: var(--lavender-400);
   --media-border-5: var(--lavender-300);
   --media-border-6: var(--lavender-200);
   --media-shadow: rgba(74, 37, 134, 0.10);
+
+  /* Ambient flowing background tokens (light mode) */
+  --bg-glow-1-rgb: 253 243 191;
+  --bg-glow-2-rgb: 209 199 243;
+  --bg-glow-3-rgb: 174 153 234;
+  --bg-glow-4-rgb: 243 223 147;
+  --bg-glow-1-alpha: 0.68;
+  --bg-glow-2-alpha: 0.34;
+  --bg-glow-3-alpha: 0.17;
+  --bg-glow-4-alpha: 0.28;
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -74,33 +84,43 @@
     --bg: var(--neutral-700);
     --surface: var(--neutral-600);
     --text: var(--neutral-100);
-    --heading: var(--sage-100);
+    --heading: var(--yellow-100);
     --muted: var(--neutral-300);
     --link: var(--lavender-200);
-    --link-hover: var(--sage-100);
+    --link-hover: var(--yellow-100);
     --link-underline: var(--lavender-400);
     --code-bg: var(--lavender-700);
     --code-border: var(--lavender-600);
     --border: var(--neutral-600);
-    --tag-bg: var(--sage-600);
-    --tag-text: var(--sage-100);
-    --tag-border: var(--sage-500);
-    --quote-bg: var(--sage-700);
+    --tag-bg: var(--yellow-600);
+    --tag-text: var(--yellow-100);
+    --tag-border: var(--yellow-500);
+    --quote-bg: var(--yellow-700);
     --quote-border: var(--lavender-300);
-    --quote-text: var(--sage-200);
+    --quote-text: var(--yellow-200);
     --nav-active-bg: var(--lavender-700);
     --nav-active-text: var(--lavender-200);
     --selection-bg: var(--lavender-500);
     --selection-text: var(--lavender-100);
-    --accent-bar-start: var(--sage-400);
+    --accent-bar-start: var(--yellow-400);
     --accent-bar-end: var(--lavender-500);
-    --media-border-1: var(--sage-100);
-    --media-border-2: var(--sage-300);
-    --media-border-3: var(--sage-500);
+    --media-border-1: var(--yellow-100);
+    --media-border-2: var(--yellow-300);
+    --media-border-3: var(--yellow-500);
     --media-border-4: var(--lavender-500);
     --media-border-5: var(--lavender-300);
     --media-border-6: var(--lavender-200);
     --media-shadow: rgba(0, 0, 0, 0.35);
+
+    /* Ambient flowing background tokens (dark mode) */
+    --bg-glow-1-rgb: 222 196 110;
+    --bg-glow-2-rgb: 114 60 201;
+    --bg-glow-3-rgb: 145 108 226;
+    --bg-glow-4-rgb: 253 243 191;
+    --bg-glow-1-alpha: 0.11;
+    --bg-glow-2-alpha: 0.20;
+    --bg-glow-3-alpha: 0.12;
+    --bg-glow-4-alpha: 0.08;
   }
 }
 
@@ -128,10 +148,151 @@ body {
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans);
-  background-color: var(--bg);
+  background-color: transparent;
   color: var(--text);
   border-top: 4px solid transparent;
   border-image: linear-gradient(90deg, var(--accent-bar-start), var(--accent-bar-end)) 1;
+}
+
+@keyframes bg-flow-a {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2.5%, 0) scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  33% {
+    transform: translate3d(6.5%, 5%, 0) scale(1.09) rotate(4.5deg);
+    opacity: 1;
+  }
+  66% {
+    transform: translate3d(-3.5%, 6%, 0) scale(0.97, 1.06) rotate(-3.5deg);
+    opacity: 0.78;
+  }
+}
+
+@keyframes bg-flow-b {
+  0%,
+  100% {
+    transform: translate3d(4.5%, 3%, 0) scale(1.05) rotate(0deg);
+    opacity: 0.78;
+  }
+  38% {
+    transform: translate3d(-6.5%, -4.5%, 0) scale(0.96, 1.07) rotate(-4.5deg);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(5.5%, -5%, 0) scale(1.1) rotate(3.5deg);
+    opacity: 0.85;
+  }
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -16vmax;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+body::before {
+  background-image:
+    radial-gradient(
+      ellipse 54% 48% at 24% 24%,
+      rgb(var(--bg-glow-1-rgb) / var(--bg-glow-1-alpha)) 0%,
+      rgb(var(--bg-glow-1-rgb) / calc(var(--bg-glow-1-alpha) * 0.85)) 18%,
+      rgb(var(--bg-glow-1-rgb) / calc(var(--bg-glow-1-alpha) * 0.56)) 38%,
+      rgb(var(--bg-glow-1-rgb) / calc(var(--bg-glow-1-alpha) * 0.27)) 58%,
+      rgb(var(--bg-glow-1-rgb) / calc(var(--bg-glow-1-alpha) * 0.08)) 78%,
+      rgb(var(--bg-glow-1-rgb) / 0) 100%
+    ),
+    radial-gradient(
+      ellipse 56% 50% at 76% 74%,
+      rgb(var(--bg-glow-2-rgb) / var(--bg-glow-2-alpha)) 0%,
+      rgb(var(--bg-glow-2-rgb) / calc(var(--bg-glow-2-alpha) * 0.85)) 18%,
+      rgb(var(--bg-glow-2-rgb) / calc(var(--bg-glow-2-alpha) * 0.56)) 38%,
+      rgb(var(--bg-glow-2-rgb) / calc(var(--bg-glow-2-alpha) * 0.27)) 58%,
+      rgb(var(--bg-glow-2-rgb) / calc(var(--bg-glow-2-alpha) * 0.08)) 78%,
+      rgb(var(--bg-glow-2-rgb) / 0) 100%
+    );
+  animation: bg-flow-a 14s ease-in-out infinite;
+}
+
+body::after {
+  background-image:
+    radial-gradient(
+      ellipse 52% 46% at 78% 24%,
+      rgb(var(--bg-glow-3-rgb) / var(--bg-glow-3-alpha)) 0%,
+      rgb(var(--bg-glow-3-rgb) / calc(var(--bg-glow-3-alpha) * 0.85)) 18%,
+      rgb(var(--bg-glow-3-rgb) / calc(var(--bg-glow-3-alpha) * 0.56)) 38%,
+      rgb(var(--bg-glow-3-rgb) / calc(var(--bg-glow-3-alpha) * 0.27)) 58%,
+      rgb(var(--bg-glow-3-rgb) / calc(var(--bg-glow-3-alpha) * 0.08)) 78%,
+      rgb(var(--bg-glow-3-rgb) / 0) 100%
+    ),
+    radial-gradient(
+      ellipse 54% 50% at 24% 78%,
+      rgb(var(--bg-glow-4-rgb) / var(--bg-glow-4-alpha)) 0%,
+      rgb(var(--bg-glow-4-rgb) / calc(var(--bg-glow-4-alpha) * 0.85)) 18%,
+      rgb(var(--bg-glow-4-rgb) / calc(var(--bg-glow-4-alpha) * 0.56)) 38%,
+      rgb(var(--bg-glow-4-rgb) / calc(var(--bg-glow-4-alpha) * 0.27)) 58%,
+      rgb(var(--bg-glow-4-rgb) / calc(var(--bg-glow-4-alpha) * 0.08)) 78%,
+      rgb(var(--bg-glow-4-rgb) / 0) 100%
+    );
+  animation: bg-flow-b 19s ease-in-out infinite;
+}
+
+@supports (background-image: radial-gradient(ellipse 50% 50% at 50% 50% in oklab, red, transparent)) {
+  body::before {
+    background-image:
+      radial-gradient(
+        ellipse 54% 48% at 24% 24% in oklab,
+        rgb(var(--bg-glow-1-rgb) / var(--bg-glow-1-alpha)) 0%,
+        rgb(var(--bg-glow-1-rgb) / calc(var(--bg-glow-1-alpha) * 0.85)) 18%,
+        rgb(var(--bg-glow-1-rgb) / calc(var(--bg-glow-1-alpha) * 0.56)) 38%,
+        rgb(var(--bg-glow-1-rgb) / calc(var(--bg-glow-1-alpha) * 0.27)) 58%,
+        rgb(var(--bg-glow-1-rgb) / calc(var(--bg-glow-1-alpha) * 0.08)) 78%,
+        rgb(var(--bg-glow-1-rgb) / 0) 100%
+      ),
+      radial-gradient(
+        ellipse 56% 50% at 76% 74% in oklab,
+        rgb(var(--bg-glow-2-rgb) / var(--bg-glow-2-alpha)) 0%,
+        rgb(var(--bg-glow-2-rgb) / calc(var(--bg-glow-2-alpha) * 0.85)) 18%,
+        rgb(var(--bg-glow-2-rgb) / calc(var(--bg-glow-2-alpha) * 0.56)) 38%,
+        rgb(var(--bg-glow-2-rgb) / calc(var(--bg-glow-2-alpha) * 0.27)) 58%,
+        rgb(var(--bg-glow-2-rgb) / calc(var(--bg-glow-2-alpha) * 0.08)) 78%,
+        rgb(var(--bg-glow-2-rgb) / 0) 100%
+      );
+  }
+
+  body::after {
+    background-image:
+      radial-gradient(
+        ellipse 52% 46% at 78% 24% in oklab,
+        rgb(var(--bg-glow-3-rgb) / var(--bg-glow-3-alpha)) 0%,
+        rgb(var(--bg-glow-3-rgb) / calc(var(--bg-glow-3-alpha) * 0.85)) 18%,
+        rgb(var(--bg-glow-3-rgb) / calc(var(--bg-glow-3-alpha) * 0.56)) 38%,
+        rgb(var(--bg-glow-3-rgb) / calc(var(--bg-glow-3-alpha) * 0.27)) 58%,
+        rgb(var(--bg-glow-3-rgb) / calc(var(--bg-glow-3-alpha) * 0.08)) 78%,
+        rgb(var(--bg-glow-3-rgb) / 0) 100%
+      ),
+      radial-gradient(
+        ellipse 54% 50% at 24% 78% in oklab,
+        rgb(var(--bg-glow-4-rgb) / var(--bg-glow-4-alpha)) 0%,
+        rgb(var(--bg-glow-4-rgb) / calc(var(--bg-glow-4-alpha) * 0.85)) 18%,
+        rgb(var(--bg-glow-4-rgb) / calc(var(--bg-glow-4-alpha) * 0.56)) 38%,
+        rgb(var(--bg-glow-4-rgb) / calc(var(--bg-glow-4-alpha) * 0.27)) 58%,
+        rgb(var(--bg-glow-4-rgb) / calc(var(--bg-glow-4-alpha) * 0.08)) 78%,
+        rgb(var(--bg-glow-4-rgb) / 0) 100%
+      );
+  }
+}
+
+@media print {
+  body::before,
+  body::after {
+    display: none;
+  }
 }
 
 ::selection {
@@ -477,6 +638,8 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
   .post-content img,
   .post-content video {
     animation: none;
