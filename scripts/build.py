@@ -82,7 +82,6 @@ def load_site_config(path: Path) -> Dict[str, Any]:
     cfg["url"] = str(cfg.get("url", "")).rstrip("/")
     cfg.setdefault("language", "en")
     cfg.setdefault("posts_per_page", 10)
-    cfg.setdefault("mastodon", "")
     cfg.setdefault("og_image", "")
     cfg.setdefault("og_image_alt", "")
     return cfg
@@ -761,11 +760,6 @@ def render_base_html(
     esc_canonical = html.escape(canonical_url, quote=True)
     lang = html.escape(site.get("language", "en"), quote=True)
     author = html.escape(site.get("author", site["title"]))
-    mastodon_link = (
-        f'\n  <link rel="me" href="{html.escape(site["mastodon"], quote=True)}">'
-        if site.get("mastodon")
-        else ""
-    )
 
     explicit_image = (og_image or "").strip()
     if explicit_image:
@@ -826,7 +820,7 @@ def render_base_html(
   <title>{esc_page_title}</title>
   <meta name="description" content="{esc_desc}">
   <link rel="canonical" href="{esc_canonical}">
-  <link rel="alternate" type="application/rss+xml" title="{site_title} RSS Feed" href="/feed.xml">{mastodon_link}
+  <link rel="alternate" type="application/rss+xml" title="{site_title} RSS Feed" href="/feed.xml">
   <meta property="og:site_name" content="{site_title}">
   <meta property="og:title" content="{esc_page_title}">
   <meta property="og:description" content="{esc_desc}">
