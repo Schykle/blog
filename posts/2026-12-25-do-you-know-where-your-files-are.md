@@ -31,3 +31,5 @@ Third, not using copy and paste to create “backups”. That’s how you end up
 Fourth, saving project files and not just the output. If it’s an image, save that XCF or PS files. If it’s a video, save that FCP file, etc. That file is the difference between making a small change or completely starting over. It’s worth it. Have a projects folder for whatever file types you work on in the appropriate directory, and save them there. Export the finalized files to their appropriate directories. The same way you don’t throw away the rest of the bag of sugar just because you’ve already made the cake, you should hold on to those project files.  
 
 Finally, set aside a little time occasionally to actually go through your files and put them where they belong. It’s like cleaning your room. You don’t have to do it every day, but you’ve got to do it eventually. The more often you do it, the more likely there won’t be much to do. Building those habits of knowing what goes where means you’ll start doing it automatically. Put some music on, and dig in.
+
+*Merry Christmas, everyone! May you be gifted all the signed Secure Boot shims your heart desires!*
